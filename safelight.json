@@ -1,0 +1,18 @@
+{
+  "id": "git-history",
+  "name": "Git History",
+  "version": "1.0.0",
+  "description": "A project's history as a real git repository: commit with a message, try a look on a branch, see what changed since any commit, compare a photo with it, then keep it or throw it away. Tags for deliveries, and remotes to push to and pull from.",
+  "author": "Anthony Reimche",
+  "main": "dist/index.js",
+  "license": "GPL-3.0-or-later",
+  "categories": ["workflow"],
+  "keywords": ["git", "history", "commit", "branch", "merge", "tag", "remote", "versions", "backup", "workflow"],
+  "repository": "anthonyreimche/Git-History",
+  "worksWith": ["anthonyreimche/Library", "anthonyreimche/Develop"],
+  "permissions": {
+    "git": true,
+    "reason": "Reads and writes this project's history, a git repository kept in its working folder: commits, branches, tags and merges. It reaches a remote only after you allow that address, and asks you for any user name or password itself."
+  },
+  "minAppVersion": "3.2.10"
+}

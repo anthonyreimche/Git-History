@@ -7,10 +7,11 @@
 // the error's code, never the raw message.
 
 import type { GitErrorCode, GitErrorLike, GitStatus } from "./safelight";
+import { english, type Translate } from "./text";
 
 export type { GitErrorCode };
 
-const WORDS: Record<GitErrorCode, string> = {
+export const WORDS: Record<GitErrorCode, string> = {
   unavailable: "Project history works in the desktop app only.",
   "no-project": "Open a project first.",
   "not-initialized": "This project has no history yet. Start one first.",
@@ -40,9 +41,9 @@ const isGitError = (error: unknown): error is GitErrorLike =>
   error instanceof Error && typeof (error as { code?: unknown }).code === "string";
 
 /** The notice text for a failure: its code's words, else the error's own. */
-export function explain(error: unknown): string {
-  if (isGitError(error) && error.code in WORDS) return WORDS[error.code];
-  return error instanceof Error && error.message ? error.message : "Something went wrong with the history.";
+export function explain(error: unknown, t: Translate = english): string {
+  if (isGitError(error) && error.code in WORDS) return t(WORDS[error.code]);
+  return error instanceof Error && error.message ? error.message : t("Something went wrong with the history.");
 }
 
 /** Whether the person ended it themselves, which needs no notice. */
@@ -51,8 +52,8 @@ export const wasCancelled = (error: unknown): boolean => isGitError(error) && er
 export const isAuthorNeeded = (error: unknown): boolean => isGitError(error) && error.code === "author-needed";
 
 /** Why writes are off, for the tooltip of a button that is. */
-export function readOnlyWords(reason: Exclude<GitStatus["readOnly"], false>): string {
-  return WORDS[reason];
+export function readOnlyWords(reason: Exclude<GitStatus["readOnly"], false>, t: Translate = english): string {
+  return t(WORDS[reason]);
 }
 
 /** Failures of a background read that a project still opening explains: not

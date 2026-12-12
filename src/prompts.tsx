@@ -39,6 +39,7 @@ export function ask(prompt: Prompt): Promise<string[] | null> {
     function PromptDialog({ close }: DialogContentProps) {
       const { Dialog } = api.components;
       const { Button, Field, TextInput } = api.ui;
+      const t = api.i18n.useT();
       const [values, setValues] = React.useState(() => prompt.fields.map((f) => f.initial ?? ""));
       const [problem, setProblem] = React.useState<string | null>(null);
       const ready = prompt.fields.every((field, i) => !field.required || values[i].trim() !== "");
@@ -63,7 +64,7 @@ export function ask(prompt: Prompt): Promise<string[] | null> {
           footer={
             <>
               <Button variant="secondary" onClick={cancel}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button variant="primary" disabled={!ready} onClick={submit}>
                 {prompt.confirm}
@@ -101,13 +102,13 @@ export function ask(prompt: Prompt): Promise<string[] | null> {
 
 export const askName = (): Promise<string | null> =>
   ask({
-    title: "Name your commits",
-    confirm: "Save",
+    title: api.i18n.t("Name your commits"),
+    confirm: api.i18n.t("Save"),
     fields: [
       {
-        label: "Your name",
-        placeholder: "Who the commits are made as",
-        title: "Shown beside each commit. You can change it later in Preferences ▸ Previews ▸ Your name",
+        label: api.i18n.t("Your name"),
+        placeholder: api.i18n.t("Who the commits are made as"),
+        title: api.i18n.t("Shown beside each commit. You can change it later in Preferences ▸ Previews ▸ Your name"),
         required: true,
       },
     ],

@@ -24,6 +24,7 @@ import type {
   ParamDescriptor,
 } from "../../src/safelight";
 import { fakeGit, type FakeGit } from "./fake-git";
+import ENGLISH_PLURALS from "../../locales/en.json";
 
 export interface Notice {
   message: string;
@@ -58,6 +59,24 @@ export interface Rig {
   personName: string[];
   /** Renders what openDialog was handed. */
   Dialogs(): React.JSX.Element;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
+}
+
+type Message = string | { one?: string; other: string };
+type Values = Readonly<Record<string, string | number>>;
+
+/** A message as core shows it: the plural form `count` picks in `language`,
+ *  its `{name}` placeholders filled. */
+function format(message: Message, values: Values | undefined, language: string): string {
+  const count = values?.count;
+  const text =
+    typeof message === "string"
+      ? message
+      : typeof count === "number" && new Intl.PluralRules(language).select(count) === "one" && message.one !== undefined
+        ? message.one
+        : message.other;
+  return text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 }
 
 const createDevelop = () => create<Pick<DevelopState, "photoId" | "history" | "historyIndex">>()(() => ({ photoId: null, history: [], historyIndex: -1 }));
@@ -74,7 +93,23 @@ export function fakeApi({
   photos = [photo("p1"), photo("p2")],
   descriptors = {},
   settings = {},
-}: { git?: FakeGit; photos?: CatalogPhoto[]; descriptors?: Record<string, Partial<ParamDescriptor>>; settings?: Record<string, unknown> } = {}): Rig {
+  language = "en",
+  messages = {},
+}: {
+  git?: FakeGit;
+  photos?: CatalogPhoto[];
+  descriptors?: Record<string, Partial<ParamDescriptor>>;
+  settings?: Record<string, unknown>;
+  language?: string;
+  messages?: Record<string, Message>;
+} = {}): Rig {
+  const asked = new Set<string>();
+  const english: Record<string, Message> = ENGLISH_PLURALS;
+  const t = (key: string, values?: Values): string => {
+    asked.add(key);
+    const own = messages[key];
+    return own === undefined ? format(english[key] ?? key, values, "en") : format(own, values, language);
+  };
   const panels: PanelContribution[] = [];
   const stylesheets: StylesheetContribution[] = [];
   const settingSections: SettingsContribution[] = [];
@@ -255,6 +290,13 @@ export function fakeApi({
     navigation: { useCurrent: () => module.current },
     catalog: { targetIds: () => rig.targets ?? [] },
     appSettings: { update: (patch: { personName?: string }) => void (patch.personName && personName.push(patch.personName)) },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     variables: {
       subscribe: (name: string, cb: (snapshot: { value: unknown }) => void) => {
         const set = variableListeners.get(name) ?? new Set();
@@ -302,6 +344,7 @@ export function fakeApi({
     module,
     personName,
     Dialogs,
+    asked,
   });
   return rig as Rig;
 }

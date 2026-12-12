@@ -8,6 +8,7 @@
 // Pure, so test/commits.test.ts can import it straight into Node.
 
 import type { GitCommitInfo, GitWorkspace } from "./safelight";
+import { english, type Translate } from "./text";
 
 /** Whether Safelight made the commit by itself (core marks it with `auto`). */
 export const isAutomatic = (commit: Pick<GitCommitInfo, "auto">): boolean => commit.auto !== undefined;
@@ -25,17 +26,19 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 /** "just now", "5 min ago", "3 h ago", "Yesterday", "4 days ago", else the date. */
-export function timeText(timestamp: number, now: number = Date.now() / 1000): string {
+export function timeText(timestamp: number, now: number = Date.now() / 1000, t: Translate = english): string {
   const age = now - timestamp;
-  if (age < MINUTE) return "just now";
-  if (age < HOUR) return `${Math.floor(age / MINUTE)} min ago`;
-  if (age < DAY) return `${Math.floor(age / HOUR)} h ago`;
-  if (age < 2 * DAY) return "Yesterday";
-  if (age < 7 * DAY) return `${Math.floor(age / DAY)} days ago`;
+  if (age < MINUTE) return t("just now");
+  if (age < HOUR) return t("{count} min ago", { count: Math.floor(age / MINUTE) });
+  if (age < DAY) return t("{count} h ago", { count: Math.floor(age / HOUR) });
+  if (age < 2 * DAY) return t("Yesterday");
+  if (age < 7 * DAY) return t("{count} days ago", { count: Math.floor(age / DAY) });
   return new Date(timestamp * 1000).toLocaleDateString("en-CA");
 }
 
-export const exactTime = (timestamp: number): string => new Date(timestamp * 1000).toLocaleString("en-CA");
+/** The date and time in full, in the language's own order ("en" reads as Canadian English). */
+export const exactTime = (timestamp: number, language = "en"): string =>
+  new Date(timestamp * 1000).toLocaleString(language === "en" ? "en-CA" : language);
 
 export interface RecordedExtension {
   id: string;
@@ -75,6 +78,7 @@ export function recordedWorkspace(workspace: GitWorkspace | null): RecordedWorks
 export function versionsSummary(
   recorded: RecordedWorkspace | null,
   baseline: RecordedWorkspace | null,
+  t: Translate = english,
 ): { text: string; full: string } | null {
   if (!recorded) return null;
   const known = new Map(baseline?.extensions.map((e) => [e.id, e.version]));
@@ -82,8 +86,12 @@ export function versionsSummary(
   const all = workspaceLines(recorded);
   const app = recorded.app && recorded.app !== baseline?.app ? [`Safelight ${recorded.app}`] : [];
   const parts = [...app, ...(baseline ? differ : []).map((e) => `${e.name} ${e.version}`)];
-  const count = countText(recorded.extensions.length, "extension");
-  const text = !baseline ? count : parts.length === 0 ? `${count}, the same versions as the latest commit` : `${count}; these differ from the latest commit: ${parts.join(", ")}`;
+  const count = recorded.extensions.length;
+  const text = !baseline
+    ? t("{count} extensions", { count })
+    : parts.length === 0
+      ? t("{count} extensions, the same versions as the latest commit", { count })
+      : t("{count} extensions; these differ from the latest commit: {list}", { count, list: parts.join(", ") });
   return { text, full: all.join("\n") };
 }
 
@@ -120,5 +128,3 @@ export async function countAheadBehind(
     if ((local.length < limit && remote.length < limit) || limit >= most) return { ahead: local.length, behind: remote.length };
   }
 }
-
-export const countText = (count: number, one: string, many: string = `${one}s`): string => `${count} ${count === 1 ? one : many}`;

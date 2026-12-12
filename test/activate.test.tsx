@@ -30,7 +30,7 @@ describe("manifest", () => {
     expect(manifest.permissions.git).toBe(true);
     expect(manifest.permissions.reason.length).toBeGreaterThan(20);
     expect(manifest.license).toBe("GPL-3.0-or-later");
-    expect(manifest.minAppVersion).toBe("3.2.10");
+    expect(manifest.minAppVersion).toBe("3.2.11");
     expect(pkg.version).toBe(manifest.version);
   });
 });

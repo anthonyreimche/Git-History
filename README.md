@@ -13,7 +13,11 @@ A panel for your project's history, in Library and Develop. The history is a rea
 
 A new project has no history until you press **Start history**; the first commit is made as the name in Preferences ▸ Previews ▸ Your name (the panel asks for it if it is empty). A read-only folder, a read-only open and a pop-out window can look at the history but not change it, and the panel says so.
 
-Needs Safelight 3.2.10 or later. The extension asks for the `git` permission, which the store shows.
+Needs Safelight 3.2.11 or later. The extension asks for the `git` permission, which the store shows.
+
+## Languages
+
+From 1.1.0, on Safelight 3.2.11 or newer, the panel, its dialogues and notices, and Preferences ▸ Extensions ▸ Git History follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text; `locales/en.json` holds only the English plural forms. Commit messages, branch and tag names stay as you typed them, and setting names that come from Safelight or other extensions show as those give them.
 
 ## Development
 

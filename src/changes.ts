@@ -8,6 +8,7 @@
 // slider shows.
 
 import type { DevelopControlInfo, GitSettingChange, ParamDescriptor, ParamFormatOptions, SafelightAPI } from "./safelight";
+import { english, type Translate } from "./text";
 
 export type FormatParam = SafelightAPI["params"]["format"];
 
@@ -22,7 +23,7 @@ export interface ParamLookup {
 
 const ACRONYMS = new Set(["hsl", "nr", "wb", "ev", "lut", "rgb", "ca"]);
 
-const RECORD_NAMES: Record<string, string> = {
+export const RECORD_NAMES: Record<string, string> = {
   rating: "Rating",
   flag: "Flag",
   colorLabel: "Colour label",
@@ -66,8 +67,8 @@ function controlText(control: DevelopControlInfo, value: number, change = false)
 
 /** A setting's name: a photo's own fields by name, a slider by its own label
  *  ("Temp"), an extension's as "Tool › Label". */
-export function settingName(setting: string, lookup: ParamLookup): string {
-  if (setting in RECORD_NAMES) return RECORD_NAMES[setting];
+export function settingName(setting: string, lookup: ParamLookup, t: Translate = english): string {
+  if (setting in RECORD_NAMES) return t(RECORD_NAMES[setting]);
   const descriptor = descriptorOf(setting, lookup);
   if (setting.startsWith("paramBag.")) {
     const key = setting.slice("paramBag.".length);
@@ -79,14 +80,14 @@ export function settingName(setting: string, lookup: ParamLookup): string {
   return humanize(setting);
 }
 
-function shown(value: unknown, unitsOf?: (value: number) => string): string | null {
+function shown(value: unknown, t: Translate, unitsOf?: (value: number) => string): string | null {
   if (value === undefined || value === null) return "—";
   if (typeof value === "number") return unitsOf ? unitsOf(value) : String(Math.round(value * 100) / 100);
-  if (typeof value === "boolean") return value ? "On" : "Off";
+  if (typeof value === "boolean") return value ? t("On") : t("Off");
   if (typeof value === "string") return value.length <= 24 ? value || "—" : null;
   if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
     const text = value.join(", ");
-    return text.length <= 40 ? text || "—" : `${value.length} keywords`;
+    return text.length <= 40 ? text || "—" : t("{count} keywords", { count: value.length });
   }
   return null;
 }
@@ -112,18 +113,18 @@ function unitsFor(setting: string, lookup: ParamLookup): ((value: number) => str
   return control?.kind === "number" ? (value: number) => controlText(control, value) : undefined;
 }
 
-function sides(change: GitSettingChange, lookup: ParamLookup): [string | null, string | null] {
+function sides(change: GitSettingChange, lookup: ParamLookup, t: Translate): [string | null, string | null] {
   const descriptor = descriptorOf(change.setting, lookup);
   const unitsOf = unitsFor(change.setting, lookup);
   const [before, after] = valuesOf(change, descriptor);
-  return [shown(before, unitsOf), shown(after, unitsOf)];
+  return [shown(before, t, unitsOf), shown(after, t, unitsOf)];
 }
 
 /** One line: "Temp: 5500 → 6780", or "Tone curve edited" for a curve or mask. */
-export function describeChange(change: GitSettingChange, lookup: ParamLookup): string {
-  const name = settingName(change.setting, lookup);
-  const [before, after] = sides(change, lookup);
-  return before === null || after === null ? `${name} edited` : `${name}: ${before} → ${after}`;
+export function describeChange(change: GitSettingChange, lookup: ParamLookup, t: Translate = english): string {
+  const name = settingName(change.setting, lookup, t);
+  const [before, after] = sides(change, lookup, t);
+  return before === null || after === null ? t("{name} edited", { name }) : t("{name}: {before} → {after}", { name, before, after });
 }
 
 const isEditSetting = (setting: string) => setting === "edit" || setting.startsWith("params.") || setting.startsWith("paramBag.");
@@ -132,18 +133,18 @@ const isEditSetting = (setting: string) => setting === "edit" || setting.startsW
  *  photo (or a photo with none now) is said so once, not as every setting
  *  against its starting value; a setting whose two sides read the same is no
  *  change. */
-export function describeChanges(changes: readonly GitSettingChange[], lookup: ParamLookup): string[] {
+export function describeChanges(changes: readonly GitSettingChange[], lookup: ParamLookup, t: Translate = english): string[] {
   const edit = changes.find((change) => change.setting === "edit");
   const others = changes.filter((change) => !isEditSetting(change.setting));
-  const lines = others.map((change) => describeChange(change, lookup));
-  if (edit && (edit.before === null || edit.before === undefined)) return ["No edit in that commit", ...lines];
-  if (edit && (edit.after === null || edit.after === undefined)) return ["No edit on this photo now", ...lines];
+  const lines = others.map((change) => describeChange(change, lookup, t));
+  if (edit && (edit.before === null || edit.before === undefined)) return [t("No edit in that commit"), ...lines];
+  if (edit && (edit.after === null || edit.after === undefined)) return [t("No edit on this photo now"), ...lines];
   const edits = changes.filter((change) => isEditSetting(change.setting) && isEdit(change, lookup));
   const real = edits.filter((change) => {
-    const [before, after] = sides(change, lookup);
+    const [before, after] = sides(change, lookup, t);
     return before === null || after === null || before !== after;
   });
-  return [...lines, ...real.map((change) => describeChange(change, lookup))];
+  return [...lines, ...real.map((change) => describeChange(change, lookup, t))];
 }
 
 /** A merge conflict's whole-file setting ("file:<history path>"), or null for a photo's. */
@@ -153,16 +154,16 @@ export function conflictFile(setting: string): string | null {
 
 /** What a whole-file conflict is called: the extension whose project data it
  *  is ("sections/<id>/…"), or its data kept with photos ("blobs/…"). */
-export function fileName(path: string): string {
+export function fileName(path: string, t: Translate = english): string {
   const section = /^sections\/([^/]+)\//.exec(path);
-  if (section) return `${section[1]} project data`;
-  return path.startsWith("blobs/") ? "Extension data for a photo" : path;
+  if (section) return t("{id} project data", { id: section[1] });
+  return path.startsWith("blobs/") ? t("Extension data for a photo") : path;
 }
 
 /** One side of a merge conflict, as the setting shows it. */
-export function describeValue(setting: string, value: unknown, lookup: ParamLookup): string {
+export function describeValue(setting: string, value: unknown, lookup: ParamLookup, t: Translate = english): string {
   const descriptor = descriptorOf(setting, lookup);
   const fallback = setting.startsWith("paramBag.") ? descriptor?.default : undefined;
-  const text = shown(value ?? fallback, unitsFor(setting, lookup));
-  return text ?? "edited";
+  const text = shown(value ?? fallback, t, unitsFor(setting, lookup));
+  return text ?? t("edited");
 }

@@ -1,0 +1,82 @@
+{
+  "{count} photos changed": {
+    "one": "{count} photo changed",
+    "other": "{count} photos changed"
+  },
+  "{count} photos changed, other data changed": {
+    "one": "{count} photo changed, other data changed",
+    "other": "{count} photos changed, other data changed"
+  },
+  "{count} photos differ from “{title}”.": {
+    "one": "{count} photo differ from “{title}”.",
+    "other": "{count} photos differ from “{title}”."
+  },
+  "Apply {count} choices": {
+    "one": "Apply {count} choice",
+    "other": "Apply {count} choices"
+  },
+  "Changed {count} photos": {
+    "one": "Changed {count} photo",
+    "other": "Changed {count} photos"
+  },
+  "{count} commits to push": {
+    "one": "{count} commit to push",
+    "other": "{count} commits to push"
+  },
+  "{count} commits to pull": {
+    "one": "{count} commit to pull",
+    "other": "{count} commits to pull"
+  },
+  "{count} extensions": {
+    "one": "{count} extension",
+    "other": "{count} extensions"
+  },
+  "{count} extensions, the same versions as the latest commit": {
+    "one": "{count} extension, the same versions as the latest commit",
+    "other": "{count} extensions, the same versions as the latest commit"
+  },
+  "{count} extensions; these differ from the latest commit: {list}": {
+    "one": "{count} extension; these differ from the latest commit: {list}",
+    "other": "{count} extensions; these differ from the latest commit: {list}"
+  },
+  "{count} keywords": {
+    "one": "{count} keyword",
+    "other": "{count} keywords"
+  },
+  "{count} photos restored.": {
+    "one": "{count} photo restored.",
+    "other": "{count} photos restored."
+  },
+  "{count} extension data files left as they are.": {
+    "one": "{count} extension data file left as they are.",
+    "other": "{count} extension data files left as they are."
+  },
+  "{count} photos in the commit aren't in this project and were left.": {
+    "one": "{count} photo in the commit aren't in this project and were left.",
+    "other": "{count} photos in the commit aren't in this project and were left."
+  },
+  "{count} photos weren't in the commit and were left as they are.": {
+    "one": "{count} photo weren't in the commit and were left as they are.",
+    "other": "{count} photos weren't in the commit and were left as they are."
+  },
+  "{count} selected photos go back to how “{title}” had them.": {
+    "one": "{count} selected photo goes back to how “{title}” had it.",
+    "other": "{count} selected photos go back to how “{title}” had them."
+  },
+  "Your {count} changed photos are saved to the history first, so nothing is lost.": {
+    "one": "Your {count} changed photo is saved to the history first, so nothing is lost.",
+    "other": "Your {count} changed photos are saved to the history first, so nothing is lost."
+  },
+  "Your {count} changed photos are saved to “{branch}” first, so nothing is lost.": {
+    "one": "Your {count} changed photo is saved to “{branch}” first, so nothing is lost.",
+    "other": "Your {count} changed photos are saved to “{branch}” first, so nothing is lost."
+  },
+  "Your {count} changed photos are saved to the branch you are on first, so nothing is lost.": {
+    "one": "Your {count} changed photo is saved to the branch you are on first, so nothing is lost.",
+    "other": "Your {count} changed photos are saved to the branch you are on first, so nothing is lost."
+  },
+  "Merged into “{into}”. {count} settings changed on both sides: the newer change was kept. Review them in the panel.": {
+    "one": "Merged into “{into}”. {count} setting changed on both sides: the newer change was kept. Review them in the panel.",
+    "other": "Merged into “{into}”. {count} settings changed on both sides: the newer change was kept. Review them in the panel."
+  }
+}

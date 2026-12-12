@@ -6,6 +6,8 @@
 // Branch and tag names: what a person types ("Sent to client") as a name git
 // accepts ("Sent-to-client"), and what stops one being used.
 
+import { english, type Translate } from "./text";
+
 /** The typed text as a ref name: words joined by dashes, with what git and
  *  Windows refuse taken out. Empty when nothing usable is left. */
 export function refNameFrom(typed: string): string {
@@ -22,9 +24,9 @@ export function refNameFrom(typed: string): string {
 
 /** Why a typed name can't be used, or null: nothing usable in it, or one that
  *  differs from an existing name only by case. */
-export function nameProblem(typed: string, existing: readonly string[]): string | null {
+export function nameProblem(typed: string, existing: readonly string[], t: Translate = english): string | null {
   const name = refNameFrom(typed);
-  if (!name) return "Use some letters or numbers.";
-  if (existing.some((other) => other.toLowerCase() === name.toLowerCase())) return `There is already one named “${name}”.`;
+  if (!name) return t("Use some letters or numbers.");
+  if (existing.some((other) => other.toLowerCase() === name.toLowerCase())) return t("There is already one named “{name}”.", { name });
   return null;
 }

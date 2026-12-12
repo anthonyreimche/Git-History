@@ -1,7 +1,7 @@
 {
   "name": "safelight-git-history",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Git History extension for Safelight: a project's history as a real git repository.",
   "type": "module",
   "scripts": {

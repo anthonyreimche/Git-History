@@ -42,8 +42,13 @@ export function activate(host: SafelightAPI): void {
 
   function ChangedBadge({ photo }: ThumbnailBadgeProps) {
     const { ThumbnailBadge } = host.components;
+    const t = host.i18n.useT();
     const title = store((s) => (s.since && s.changed.has(photo.id) ? s.since.title : null));
-    return title === null ? null : <ThumbnailBadge fixed title={`Differs from “${title}”`}>Δ</ThumbnailBadge>;
+    return title === null ? null : (
+      <ThumbnailBadge fixed title={t("Differs from “{title}”", { title })}>
+        Δ
+      </ThumbnailBadge>
+    );
   }
   host.registerThumbnailBadge({ id: BADGE_ID, component: ChangedBadge });
 
